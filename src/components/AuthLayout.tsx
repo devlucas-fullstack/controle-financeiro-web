@@ -22,9 +22,6 @@ export function AuthLayout() {
         <div className="p-6">
           <Outlet />
         </div>
-        <div className="text-center font-semibold text-gray-600 hover:text-gray-900 text-sm">
-          <Link to="/signup">Cadastrar</Link>
-        </div>
       </div>
     </div>
   );
