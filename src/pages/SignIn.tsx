@@ -6,8 +6,8 @@ import { LogIn } from "lucide-react";
 export function SignIn() {
   return (
     <form className="space-y-4">
-      <Input legend="Email" />
-      <Input legend="Senha" />
+      <Input legend="Email" type="email" />
+      <Input legend="Senha" type="password" />
       <Button type="submit">
         <LogIn className="w-4 h-4" />
         Entrar
