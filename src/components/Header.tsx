@@ -2,8 +2,12 @@ import { Wallet } from "lucide-react";
 import { Plus } from "lucide-react";
 import { LogOut } from "lucide-react";
 import { Button } from "./Button";
+import { useNavigate, useLocation } from "react-router-dom";
 
 export function Header() {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   return (
     <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-8">
       <div className="flex items-center gap-3">
@@ -18,7 +22,13 @@ export function Header() {
         </div>
       </div>
       <div className="flex items-center gap-3">
-        <Button>
+        <Button
+          onClick={() => {
+            navigate("/create", {
+              state: { backgroundLocation: location },
+            });
+          }}
+        >
           <Plus className="w-4 h-4" /> Nova Transação
         </Button>
         <button className="flex items-center gap-2 px-4 py-2 rounded-md text-gray-700 transition-colors font-medium border border-gray-300 cursor-pointer bg-gray-50 hover:bg-gray-100">
