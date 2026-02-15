@@ -50,7 +50,7 @@ export function Dashboard() {
             Dashboard
           </Link>
           <Link
-            to="/"
+            to="/transactions"
             className="px-4 py-2 rounded-md text-sm font-medium transition-colors text-gray-700 hover:bg-gray-100"
           >
             Transações
