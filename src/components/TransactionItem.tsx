@@ -8,9 +8,10 @@ import {
 
 type Props = React.ComponentProps<"tr"> & {
   data: TransactionItemProps;
+  onRemove: (id: string) => void;
 };
 
-export function TransactionItem({ data, ...rest }: Props) {
+export function TransactionItem({ data, onRemove, ...rest }: Props) {
   return (
     <>
       <tr
@@ -49,7 +50,10 @@ export function TransactionItem({ data, ...rest }: Props) {
           R$ {data.amount}
         </td>
         <td className="py-3 px-4 text-right">
-          <div className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors cursor-pointer">
+          <div
+            className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors cursor-pointer"
+            onClick={() => onRemove(data.id)}
+          >
             <Trash2 className="w-4 h-4 text-red-600" />
             <span className="text-sm">Excluir</span>
           </div>

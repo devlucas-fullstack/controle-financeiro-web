@@ -28,6 +28,20 @@ export function Transaction() {
     }
   }
 
+  async function removeTransaction(id: string) {
+    try {
+      await api.delete(`/transactions/${id}`);
+      fetchTransactions();
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        setErrors({
+          api: [error.response?.data.message || "Erro no servidor!"],
+        });
+        return;
+      }
+    }
+  }
+
   useEffect(() => {
     if (!session) return;
 
@@ -139,7 +153,11 @@ export function Transaction() {
 
                 <tbody>
                   {transactions.map((transaction) => (
-                    <TransactionItem key={transaction.id} data={transaction} />
+                    <TransactionItem
+                      key={transaction.id}
+                      data={transaction}
+                      onRemove={removeTransaction}
+                    />
                   ))}
                 </tbody>
               </table>
