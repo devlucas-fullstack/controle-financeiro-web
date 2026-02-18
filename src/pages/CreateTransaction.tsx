@@ -2,11 +2,59 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { Input } from "../components/Input";
 import { Select } from "../components/Select";
+import { z, ZodError } from "zod";
+import { AxiosError } from "axios";
+import { api } from "../services/api";
+
+const CreateTransactionSchema = z.object({
+  type: z.enum(["income", "expense"]),
+  description: z.string().min(3, { message: "Informe uma descrição!" }),
+  amount: z.number({ message: "Informe um valor!" }),
+  category: z.string({ message: "Informe uma categoria!" }),
+  date: z.string({ message: "Infome uma data!" }),
+});
 
 export function CreateTransaction() {
   const [type, setType] = useState<"income" | "expense">("income");
+  const [description, setDescription] = useState("");
+  const [amount, setAmount] = useState<number>();
+  const [category, setCategory] = useState("");
+  const [date, setDate] = useState("");
+  const [formErrors, setFormErrors] = useState<Record<string, string[]>>({});
 
   const navigate = useNavigate();
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+
+    try {
+      const data = CreateTransactionSchema.parse({
+        type,
+        description,
+        amount,
+        category,
+        date,
+      });
+
+      await api.post("/transactions", data);
+      navigate("/");
+    } catch (error) {
+      if (error instanceof ZodError) {
+        const { fieldErrors } = error.flatten();
+        setFormErrors(fieldErrors);
+        return;
+      }
+
+      if (error instanceof AxiosError) {
+        setFormErrors({
+          api: [error.response?.data.message || "Erro no servidor!"],
+        });
+        return;
+      }
+
+      setFormErrors({ api: ["Não foi possível criar uma nova transação!"] });
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50">
@@ -22,7 +70,7 @@ export function CreateTransaction() {
             ✕
           </button>
         </div>
-        <form className="p-6 space-y-4">
+        <form className="p-6 space-y-4" onSubmit={onSubmit}>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Tipo
@@ -79,9 +127,36 @@ export function CreateTransaction() {
             type="text"
             legend="Descrição"
             placeholder="Ex: Salário, Aluguel, Alimentação"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
           />
-          <Input required legend="Valor (R$)" type="number" />
-          <Select required legend="Categoria">
+
+          {formErrors.description && (
+            <span className="text-sm font-semibold text-red-600">
+              {formErrors.description[0]}
+            </span>
+          )}
+
+          <Input
+            required
+            legend="Valor (R$)"
+            type="number"
+            value={amount}
+            onChange={(e) => setAmount(parseFloat(e.target.value) || 0)}
+          />
+
+          {formErrors.amount && (
+            <span className="text-sm font-semibold text-red-600">
+              {formErrors.amount[0]}
+            </span>
+          )}
+
+          <Select
+            required
+            legend="Categoria"
+            value={category}
+            onChange={(e) => setCategory(e.target.value)}
+          >
             {type === "expense" ? (
               <>
                 <option value="food">Alimentação</option>
@@ -98,13 +173,39 @@ export function CreateTransaction() {
               <>
                 <option value="salary">Salário</option>
                 <option value="freelance">Freelance</option>
-                <option value="investment">Investimento</option>
+                <option value="investments">Investimento</option>
                 <option value="bonus">Bônus</option>
                 <option value="others">Outros</option>
               </>
             )}
           </Select>
-          <Input required type="date" legend="Data" />
+
+          {formErrors.category && (
+            <span className="text-sm font-semibold text-red-600">
+              {formErrors.category[0]}
+            </span>
+          )}
+
+          <Input
+            required
+            type="date"
+            legend="Data"
+            value={date}
+            onChange={(e) => setDate(e.target.value)}
+          />
+
+          {formErrors.date && (
+            <span className="text-sm font-semibold text-red-600">
+              {formErrors.date[0]}
+            </span>
+          )}
+
+          {formErrors.api && (
+            <span className="text-sm font-semibold text-red-600">
+              {formErrors.api[0]}
+            </span>
+          )}
+
           <div className="flex gap-2">
             <button
               type="button"
