@@ -1,8 +1,39 @@
 import { Select } from "../components/Select";
 import { NavLink } from "react-router-dom";
 import { TransactionItem } from "../components/TransactionItem";
+import { useState } from "react";
+import { useEffect } from "react";
+import { useAuth } from "../hooks/auth";
+import { AxiosError } from "axios";
+import { api } from "../services/api";
+import type { TransactionItemProps } from "../dtos/transaction";
 
 export function Transaction() {
+  const { session } = useAuth();
+
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+  const [transactions, setTransactions] = useState<TransactionItemProps[]>([]);
+
+  async function fetchTransactions() {
+    try {
+      const response = await api.get("/transactions");
+      setTransactions(response.data);
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        setErrors({
+          api: [error.response?.data.message || "Erro no servidor!"],
+        });
+        return;
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!session) return;
+
+    fetchTransactions();
+  }, [session]);
+
   return (
     <div>
       <div className="mb-6">
@@ -73,6 +104,13 @@ export function Transaction() {
           <div className="p-6 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-900">Transações</h3>
           </div>
+
+          {errors.api && (
+            <span className="text-sm font-semibold text-red-600">
+              {errors.api[0]}
+            </span>
+          )}
+
           <div className="p-6">
             <div className="w-full overflow-x-auto">
               <table className="w-full min-w-225">
@@ -100,7 +138,9 @@ export function Transaction() {
                 </thead>
 
                 <tbody>
-                  <TransactionItem />
+                  {transactions.map((transaction) => (
+                    <TransactionItem key={transaction.id} data={transaction} />
+                  ))}
                 </tbody>
               </table>
             </div>
