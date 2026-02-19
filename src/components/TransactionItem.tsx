@@ -51,9 +51,19 @@ export function TransactionItem({ data, onRemove, ...rest }: Props) {
             )}
           </div>
         </td>
-        <td className="py-3 px-4 text-sm font-semibold text-right text-green-600">
-          R$ {formatter.format(data.amount)}
-        </td>
+        {data.type === "income" ? (
+          <>
+            <td className="py-3 px-4 text-sm font-semibold text-right text-green-600">
+              R$ {formatter.format(data.amount)}
+            </td>
+          </>
+        ) : (
+          <>
+            <td className="py-3 px-4 text-sm font-semibold text-right text-red-600">
+              R$ {formatter.format(data.amount)}
+            </td>
+          </>
+        )}
         <td className="py-3 px-4 text-right">
           <div
             className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors cursor-pointer"
