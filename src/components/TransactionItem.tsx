@@ -11,6 +11,11 @@ type Props = React.ComponentProps<"tr"> & {
   onRemove: (id: string) => void;
 };
 
+const formatter = Intl.NumberFormat("pt-BR", {
+  maximumFractionDigits: 2,
+  minimumFractionDigits: 2,
+});
+
 export function TransactionItem({ data, onRemove, ...rest }: Props) {
   return (
     <>
@@ -47,7 +52,7 @@ export function TransactionItem({ data, onRemove, ...rest }: Props) {
           </div>
         </td>
         <td className="py-3 px-4 text-sm font-semibold text-right text-green-600">
-          R$ {data.amount}
+          R$ {formatter.format(data.amount)}
         </td>
         <td className="py-3 px-4 text-right">
           <div
@@ -59,23 +64,6 @@ export function TransactionItem({ data, onRemove, ...rest }: Props) {
           </div>
         </td>
       </tr>
-      {/*<tr className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-        <td className="py-3 px-4 text-sm text-gray-900">15/02/2026</td>
-        <td className="py-3 px-4 text-sm font-medium text-gray-900">Uber</td>
-        <td className="py-3 px-4 text-sm text-gray-600">Transporte</td>
-        <td className="py-3 px-4">
-          <div className="flex items-center gap-2"></div>
-        </td>
-        <td className="py-3 px-4 text-sm font-semibold text-right text-red-600">
-          R$ 80,00
-        </td>
-        <td className="py-3 px-4 text-right">
-          <div className="inline-flex items-center gap-1 text-red-600 hover:text-red-700 hover:bg-red-50 px-2 py-1 rounded transition-colors cursor-pointer">
-            <Trash2 className="w-4 h-4 text-red-600" />
-            <span className="text-sm">Excluir</span>
-          </div>
-        </td>
-      </tr>*/}
     </>
   );
 }
