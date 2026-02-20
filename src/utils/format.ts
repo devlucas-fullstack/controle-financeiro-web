@@ -25,3 +25,8 @@ export function formatDate(dateString: string) {
 export function formatTransactionType(type: "income" | "expense") {
   return type === "income" ? "Receita" : "Despesa";
 }
+
+export const formatter = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
