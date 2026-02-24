@@ -4,17 +4,13 @@ import {
   formatTransactionType,
   formatDate,
   formatCategory,
+  formatter,
 } from "../utils/format";
 
 type Props = React.ComponentProps<"tr"> & {
   data: TransactionItemProps;
   onRemove: (id: string) => void;
 };
-
-const formatter = Intl.NumberFormat("pt-BR", {
-  maximumFractionDigits: 2,
-  minimumFractionDigits: 2,
-});
 
 export function TransactionItem({ data, onRemove, ...rest }: Props) {
   return (
