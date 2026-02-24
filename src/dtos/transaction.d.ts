@@ -8,3 +8,14 @@ export type TransactionItemProps = {
   category: string;
   date: string;
 };
+
+export type TransactionItemAdminProps = {
+  id: string;
+  user: string;
+  role: string;
+  email: string;
+  transactionsCount: string;
+  income: number;
+  expense: number;
+  balance: number;
+};
