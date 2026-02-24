@@ -3,8 +3,42 @@ import { Link } from "react-router-dom";
 import { TrendingUp, TrendingDown, Wallet } from "lucide-react";
 import { ExpenseChart } from "../components/ExpenseChart";
 import { FinanceBarChart } from "../components/FinanceBarChat";
+import { useState, useEffect } from "react";
+import { useAuth } from "../hooks/auth";
+import { api } from "../services/api";
+import { AxiosError } from "axios";
+import { formatter } from "../utils/format";
 
 export function Dashboard() {
+  const { session } = useAuth();
+
+  const [count, setCount] = useState({
+    income: 0,
+    expense: 0,
+    balance: 0,
+  });
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+
+  async function fetchTransactions() {
+    try {
+      const response = await api.get("/transactions/dashboard");
+      setCount(response.data);
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        setErrors({
+          api: [error.response?.data.message || "Erro no servidor!"],
+        });
+        return;
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!session) return;
+
+    fetchTransactions();
+  }, [session]);
+
   return (
     <div>
       <div className="mb-6">
@@ -56,27 +90,40 @@ export function Dashboard() {
             Transações
           </Link>
         </div>
+
+        {errors.api && (
+          <div className="text-sm text-red-600 font-semibold">
+            {errors.api[0]}
+          </div>
+        )}
+
         <div className="grid gap-4 md:grid-cols-3">
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between pb-2">
               <h3 className="text-sm font-medium text-gray-700">Receita</h3>
               <TrendingUp className="w-4 h-4 text-green-600" />
             </div>
-            <div className="text-2xl text-green-600 font-bold">R$ 2.000,00</div>
+            <div className="text-2xl text-green-600 font-bold">
+              R$ {formatter.format(count.income)}
+            </div>
           </div>
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between pb-2">
               <h3 className="text-sm font-medium text-gray-700">Despesa</h3>
               <TrendingDown className="w-4 h-4 text-red-600" />
             </div>
-            <div className="text-2xl text-red-600 font-bold">R$ 2.000,00</div>
+            <div className="text-2xl text-red-600 font-bold">
+              R$ {formatter.format(count.expense)}
+            </div>
           </div>
           <div className="bg-white rounded-lg shadow p-6">
             <div className="flex items-center justify-between pb-2">
               <h3 className="text-sm font-medium text-gray-700">Saldo</h3>
               <Wallet className="w-4 h-4 text-blue-600" />
             </div>
-            <div className="text-2xl text-blue-600 font-bold">R$ 2.000,00</div>
+            <div className="text-2xl text-blue-600 font-bold">
+              R$ {formatter.format(count.balance)}
+            </div>
           </div>
         </div>
         <div className="grid gap-6 md:grid-cols-2">
