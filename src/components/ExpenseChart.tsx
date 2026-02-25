@@ -14,7 +14,12 @@ const COLORS = [
   "#6366f1",
 ];
 
-export function ExpenseChart() {
+interface Props {
+  month?: number;
+  year: number;
+}
+
+export function ExpenseChart({ month, year }: Props) {
   const { session } = useAuth();
   const [data, setData] = useState<
     { name: string; value: number; color: string }[]
@@ -23,7 +28,12 @@ export function ExpenseChart() {
 
   async function fetchExpenseChart() {
     try {
-      const response = await api.get("/transactions/expense-chart");
+      const response = await api.get("/transactions/expense-chart", {
+        params: {
+          month,
+          year,
+        },
+      });
 
       const formatted = response.data.map(
         (item: { name: string; value: number }, index: number) => ({
@@ -50,10 +60,10 @@ export function ExpenseChart() {
     if (!session) return;
 
     fetchExpenseChart();
-  }, [session]);
+  }, [session, month, year]);
 
   return (
-    <div className="w-full h-80 rounded-2xl p-4 shadow-lg">
+    <div className="w-full h-75 rounded-2xl p-4 shadow-lg">
       {errors.api && (
         <div className="text-sm font-semibold text-red-600">
           {errors.api[0]}

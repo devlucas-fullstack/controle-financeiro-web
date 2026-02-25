@@ -13,14 +13,22 @@ import { useAuth } from "../hooks/auth";
 import { AxiosError } from "axios";
 import { api } from "../services/api";
 
-export function FinanceBarChart() {
+interface Props {
+  year: number;
+}
+
+export function FinanceBarChart({ year }: Props) {
   const { session } = useAuth();
   const [data, setData] = useState([]);
   const [errors, setErrors] = useState<Record<string, string[]>>({});
 
   async function fetchChart() {
     try {
-      const response = await api.get("/transactions/monthly-chart");
+      const response = await api.get("/transactions/monthly-chart", {
+        params: {
+          year,
+        },
+      });
       setData(response.data);
     } catch (error) {
       if (error instanceof AxiosError) {
@@ -36,7 +44,7 @@ export function FinanceBarChart() {
     if (!session) return;
 
     fetchChart();
-  }, [session]);
+  }, [session, year]);
 
   return (
     <>

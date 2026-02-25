@@ -11,17 +11,27 @@ import { formatter } from "../utils/format";
 
 export function Dashboard() {
   const { session } = useAuth();
+  const currentDate = new Date();
 
   const [count, setCount] = useState({
     income: 0,
     expense: 0,
     balance: 0,
   });
+  const [month, setMonth] = useState<number | undefined>(
+    currentDate.getMonth() + 1,
+  );
+  const [year, setYear] = useState<number>(currentDate.getFullYear());
   const [errors, setErrors] = useState<Record<string, string[]>>({});
 
   async function fetchTransactions() {
     try {
-      const response = await api.get("/transactions/dashboard");
+      const response = await api.get("/transactions/dashboard", {
+        params: {
+          month,
+          year,
+        },
+      });
       setCount(response.data);
     } catch (error) {
       if (error instanceof AxiosError) {
@@ -37,7 +47,7 @@ export function Dashboard() {
     if (!session) return;
 
     fetchTransactions();
-  }, [session]);
+  }, [session, month, year]);
 
   return (
     <div>
@@ -46,24 +56,36 @@ export function Dashboard() {
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
             <div className="flex flex-col sm:flex-row gap-3 flex-1">
               <div className="flex-1 min-w-50">
-                <Select legend="Mês">
+                <Select
+                  legend="Mês"
+                  value={month ?? ""}
+                  onChange={(e) =>
+                    setMonth(
+                      e.target.value ? Number(e.target.value) : undefined,
+                    )
+                  }
+                >
                   <option value="">Todos os meses</option>
-                  <option value="">Janeiro</option>
-                  <option value="">Fevereiro</option>
-                  <option value="">Março</option>
-                  <option value="">Abril</option>
-                  <option value="">Maio</option>
-                  <option value="">Junho</option>
-                  <option value="">Julho</option>
-                  <option value="">Agosto</option>
-                  <option value="">Setembro</option>
-                  <option value="">Outubro</option>
-                  <option value="">Novembro</option>
-                  <option value="">Dezembro</option>
+                  <option value="1">Janeiro</option>
+                  <option value="2">Fevereiro</option>
+                  <option value="3">Março</option>
+                  <option value="4">Abril</option>
+                  <option value="5">Maio</option>
+                  <option value="6">Junho</option>
+                  <option value="7">Julho</option>
+                  <option value="8">Agosto</option>
+                  <option value="9">Setembro</option>
+                  <option value="10">Outubro</option>
+                  <option value="11">Novembro</option>
+                  <option value="12">Dezembro</option>
                 </Select>
               </div>
               <div className="flex-1 min-w-37.5">
-                <Select legend="Ano">
+                <Select
+                  legend="Ano"
+                  value={year}
+                  onChange={(e) => setYear(Number(e.target.value))}
+                >
                   <option value="2026">2026</option>
                   <option value="2025">2025</option>
                   <option value="2024">2024</option>
@@ -134,7 +156,7 @@ export function Dashboard() {
               </h3>
             </div>
             <div className="p-6">
-              <ExpenseChart />
+              <ExpenseChart month={month} year={year} />
             </div>
           </div>
           <div className="bg-white rounded-lg shadow">
@@ -144,7 +166,7 @@ export function Dashboard() {
               </h3>
             </div>
             <div className="p-6">
-              <FinanceBarChart />
+              <FinanceBarChart year={year} />
             </div>
           </div>
         </div>
