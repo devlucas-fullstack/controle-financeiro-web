@@ -1,34 +1,88 @@
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from "recharts";
+import { useAuth } from "../hooks/auth";
+import { useState, useEffect } from "react";
+import { api } from "../services/api";
+import { AxiosError } from "axios";
 
-const data = [
-  { name: "Moradia", value: 52, color: "#3b82f6" },
-  { name: "Alimentação", value: 22, color: "#8b5cf6" },
-  { name: "Educação", value: 12, color: "#ec4899" },
-  { name: "Contas", value: 6, color: "#f59e0b" },
-  { name: "Saúde", value: 4, color: "#10b981" },
-  { name: "Transporte", value: 3, color: "#06b6d4" },
-  { name: "Lazer", value: 2, color: "#6366f1" },
+const COLORS = [
+  "#3b82f6",
+  "#8b5cf6",
+  "#ec4899",
+  "#f59e0b",
+  "#10b981",
+  "#06b6d4",
+  "#6366f1",
 ];
 
 export function ExpenseChart() {
+  const { session } = useAuth();
+  const [data, setData] = useState<
+    { name: string; value: number; color: string }[]
+  >([]);
+  const [errors, setErrors] = useState<Record<string, string[]>>({});
+
+  async function fetchExpenseChart() {
+    try {
+      const response = await api.get("/transactions/expense-chart");
+
+      const formatted = response.data.map(
+        (item: { name: string; value: number }, index: number) => ({
+          name: item.name,
+          value: item.value,
+          color: COLORS[index % COLORS.length],
+        }),
+      );
+
+      setData(formatted);
+
+      console.log("API:", response.data);
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        setErrors({
+          api: [error.response?.data.message || "Erro no servidor!"],
+        });
+        return;
+      }
+    }
+  }
+
+  useEffect(() => {
+    if (!session) return;
+
+    fetchExpenseChart();
+  }, [session]);
+
   return (
-    <div className="w-full h-75 rounded-2xl p-4 shadow-lg">
+    <div className="w-full h-80 rounded-2xl p-4 shadow-lg">
+      {errors.api && (
+        <div className="text-sm font-semibold text-red-600">
+          {errors.api[0]}
+        </div>
+      )}
+
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie
             data={data}
             dataKey="value"
             nameKey="name"
-            outerRadius={80}
-            label={({ name, percent }) =>
-              `${name} ${((percent ?? 0) * 100).toFixed(0)}%`
+            outerRadius={90}
+            label={({ percent }) =>
+              percent && percent > 0.05 ? `${(percent * 100).toFixed(0)}%` : ""
             }
           >
             {data.map((entry, index) => (
               <Cell key={index} fill={entry.color} />
             ))}
           </Pie>
-          <Tooltip />
+
+          <Tooltip
+            formatter={(value: number | undefined) =>
+              `R$ ${(value ?? 0).toLocaleString("pt-BR", {
+                minimumFractionDigits: 2,
+              })}`
+            }
+          />
         </PieChart>
       </ResponsiveContainer>
     </div>
